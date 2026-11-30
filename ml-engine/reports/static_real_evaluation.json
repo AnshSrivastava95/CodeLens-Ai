@@ -1,0 +1,54 @@
+{
+  "dataset": "PrimeVul-v0.1 test",
+  "tn": 24025,
+  "fp": 207,
+  "fn": 525,
+  "tp": 21,
+  "errors": 0,
+  "precision": 0.09210526315789473,
+  "recall": 0.038461538461538464,
+  "false_positive_rate": 0.008542423241994057,
+  "recall_with_matching_cwe": 0.005494505494505495,
+  "rules": {
+    "CLX-UNBOUNDED-COPY": {
+      "safe_functions": 83,
+      "vulnerable_functions": 9
+    },
+    "CLX-FORMAT": {
+      "safe_functions": 16,
+      "vulnerable_functions": 2
+    },
+    "CLX-SPRINTF": {
+      "safe_functions": 53,
+      "vulnerable_functions": 7
+    },
+    "CLX-COPY-LEN": {
+      "safe_functions": 11,
+      "vulnerable_functions": 1
+    },
+    "CLX-COMMAND": {
+      "safe_functions": 2,
+      "vulnerable_functions": 2
+    },
+    "CLX-SCANF": {
+      "safe_functions": 3,
+      "vulnerable_functions": 2
+    },
+    "CLX-ALLOC-MUL": {
+      "safe_functions": 22,
+      "vulnerable_functions": 2
+    },
+    "CLX-NULL": {
+      "safe_functions": 34,
+      "vulnerable_functions": 1
+    },
+    "CLX-RAND": {
+      "safe_functions": 11,
+      "vulnerable_functions": 0
+    },
+    "CLX-TMPNAM": {
+      "safe_functions": 1,
+      "vulnerable_functions": 0
+    }
+  }
+}

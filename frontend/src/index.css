@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Onest Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", Consolas, monospace;
+  --color-ink: #060a18;
+  --color-cy: #5ef0ff;
+  --color-vi: #8f6bff;
+}
+
+:root { color-scheme: dark; }
+pre, code, .font-mono, .lens { font-variant-ligatures: none; }
+html { scrollbar-color: #2b3763 transparent; }
+body { background: #060a18; color: #c3cce6; font-family: var(--font-sans); }
+/* Two fixed light sources: violet from the left, cyan from the right. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(55rem 38rem at -8% -12%, #5b35d544, transparent 70%), radial-gradient(50rem 36rem at 108% 108%, #0fa3c433, transparent 70%); }
+h1, h2, h3 { color: #f3f5ff; font-family: var(--font-display); font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
+::selection { background: #8f6bff88; color: #fff; }
+:focus-visible { outline: 2px solid var(--color-cy); outline-offset: 2px; }
+
+@layer components {
+  .panel { border-radius: 16px; padding: 1.35rem; border: 1px solid #aab8ff1c;
+    background: linear-gradient(160deg, #18214599, #0c1430b3 55%); box-shadow: inset 0 1px 0 #ffffff0f, 0 18px 40px -24px #000; }
+  .btn { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; border-radius: 10px; padding: .5rem .9rem; font-size: .875rem; color: #dfe5fb;
+    border: 1px solid #aab8ff33; background: #121a38; transition: border-color .2s, transform .15s, box-shadow .25s, background-color .2s; }
+  .btn:hover:not(:disabled) { border-color: #5ef0ff99; background: #18224a; }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .btn:disabled { cursor: not-allowed; opacity: .45; }
+  .btn-primary { color: #fff; font-weight: 600; border-color: #b49dff88; background: linear-gradient(180deg, #8a63ff, #6336e6);
+    box-shadow: 0 8px 30px -8px #7c4dffcc, inset 0 1px 0 #ffffff55; }
+  .btn-primary:hover:not(:disabled) { border-color: #d5c8ff; background: linear-gradient(180deg, #9a78ff, #7145f2); box-shadow: 0 10px 42px -6px #8a63ff, inset 0 1px 0 #ffffff66; }
+  .input { border-radius: 10px; border: 1px solid #aab8ff33; background: #0c132c; padding: .5rem .7rem; font-size: .875rem; color: #dfe5fb; }
+  .code { overflow-x: auto; border-radius: 12px; border: 1px solid #aab8ff1c; background: #050815; padding: .9rem 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.75; color: #c9d3f2; }
+  .code:not(:has(> div)) { padding-inline: 1rem; }
+  .muted { font-size: .875rem; color: #8f9cc4; }
+  table.data { width: 100%; text-align: left; font-size: .875rem; }
+  table.data th { border-bottom: 1px solid #aab8ff2b; padding: .65rem .75rem; font-weight: 500; color: #8f9cc4; white-space: nowrap; }
+  table.data td { border-bottom: 1px solid #aab8ff12; padding: .65rem .75rem; font-variant-numeric: tabular-nums; }
+  table.data tbody tr { transition: background-color .15s; }
+  table.data tbody tr:hover { background: #8f6bff12; }
+  .page { animation: rise .45s cubic-bezier(.2, .8, .2, 1); }
+}
+
+.vuln-line { background: linear-gradient(90deg, #ff4d6d40, #ff4d6d0d); border-left: 3px solid #ff5c7a; }
+.ml-line { background: linear-gradient(90deg, #8f6bff33, #8f6bff0a); border-left: 3px solid #8f6bff; }
+
+/* Sidebar */
+.nav-item { display: flex; align-items: center; gap: .7rem; border-radius: 10px; padding: .55rem .8rem; font-size: .9rem; color: #8f9cc4; transition: color .2s, background-color .2s; }
+.nav-item:hover { color: #f3f5ff; background: #ffffff08; }
+.nav-item.active { color: #fff; background: linear-gradient(90deg, #8f6bff4d, #8f6bff0d); box-shadow: inset 2px 0 0 var(--color-cy); }
+.nav-item.active svg { color: var(--color-cy); filter: drop-shadow(0 0 6px #5ef0ff); }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+
+/* X-ray lens */
+.lens { --x: 34%; --y: 37%; --r: 112px; position: relative; overflow: hidden; border-radius: 20px; border: 1px solid #aab8ff2b; background: #050815e6;
+  box-shadow: 0 40px 120px -30px #6336e6a6, inset 0 1px 0 #ffffff14; font: 13.5px/1.95 var(--font-mono); cursor: none; touch-action: pan-y; }
+.lens pre { font: inherit; padding: 1.1rem 0; white-space: pre; overflow: hidden; }
+.lens .plain { color: #7683b0; }
+.lens .xray { position: absolute; inset: 0; color: #eafcff; background: #0a1738; clip-path: circle(var(--r) at var(--x) var(--y)); }
+.lens .row { display: flex; padding-right: 1rem; border-left: 3px solid transparent; }
+.lens .ln { width: 3.2rem; flex: none; padding-right: 1.1rem; text-align: right; opacity: .45; }
+.lens .hot { border-left-color: #ff5c7a; background: #ff4d6d4d; color: #fff; }
+.lens .tag { margin-left: 1.5rem; color: #ff9db0; }
+.lens .ring { position: absolute; left: var(--x); top: var(--y); width: calc(var(--r) * 2); height: calc(var(--r) * 2); translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  border: 2px solid #8df5ff; box-shadow: 0 0 34px #5ef0ff88, 0 0 90px #8f6bff77, inset 0 0 28px #5ef0ff55; background: radial-gradient(circle at 30% 24%, #ffffff30, transparent 38%); }
+.lens.open { cursor: auto; }
+.lens.open .xray { clip-path: circle(150% at var(--x) var(--y)); transition: clip-path .9s cubic-bezier(.3, .7, .1, 1); }
+.lens.open .ring { opacity: 0; scale: 5; transition: all .7s; }
+
+/* Analyzer: a real state, shown only while a scan is running */
+.scanning::after { content: ""; position: absolute; inset-inline: 0; height: 110px; pointer-events: none; z-index: 5;
+  background: linear-gradient(180deg, transparent, #5ef0ff2b); border-bottom: 2px solid var(--color-cy); box-shadow: 0 10px 34px -6px #5ef0ffaa; animation: sweep 1.7s linear infinite; }
+
+@keyframes sweep { from { top: -110px; } to { top: 100%; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .scanning::after { top: 0; } }

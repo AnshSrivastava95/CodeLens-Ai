@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "splits": {
+    "train": {
+      "records": 380,
+      "vulnerable": 190
+    },
+    "test": {
+      "records": 415,
+      "vulnerable": 207
+    }
+  }
+}

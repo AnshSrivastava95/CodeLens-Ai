@@ -1,0 +1,34 @@
+{
+  "seed": 42,
+  "near_duplicate_threshold": 0.85,
+  "splits": {
+    "test": {
+      "raw": 24788,
+      "conflicting_label_duplicates": 5,
+      "exact_duplicates": 5
+    },
+    "validation": {
+      "raw": 23948,
+      "conflicting_label_duplicates": 4,
+      "exact_duplicates": 13,
+      "near_duplicates": 394
+    },
+    "train": {
+      "raw": 175797,
+      "invalid": 7,
+      "conflicting_label_duplicates": 103,
+      "exact_duplicates": 698,
+      "commit_overlap": 60,
+      "near_duplicates": 3553
+    }
+  },
+  "project_overlap_test_train": {
+    "shared": 144,
+    "test_projects": 220
+  },
+  "notes": [
+    "Official splits retained; projects may appear in several splits.",
+    "Near-duplicates are estimated with MinHash, so detection is approximate.",
+    "Near-duplicates inside one split (e.g. vulnerable/patched pairs) are kept."
+  ]
+}

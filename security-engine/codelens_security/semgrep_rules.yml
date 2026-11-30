@@ -1,0 +1,46 @@
+rules:
+  - id: clx-strncpy-full-size
+    languages: [c, cpp]
+    severity: WARNING
+    message: strncpy with the full buffer size may leave the buffer unterminated.
+    metadata: {cwe: CWE-170, title: Possibly unterminated strncpy, severity: medium, confidence: "0.45"}
+    pattern: strncpy($D, $S, sizeof($D))
+  - id: clx-access-race
+    languages: [c, cpp]
+    severity: WARNING
+    message: access() followed by open/fopen on the same path is a race.
+    metadata: {cwe: CWE-367, title: File check/use race, severity: medium, confidence: "0.6"}
+    pattern-either:
+      - pattern: |
+          if (<... access($P, ...) ...>) { ... fopen($P, ...); ... }
+      - pattern: |
+          if (<... access($P, ...) ...>) { ... $X = fopen($P, ...); ... }
+      - pattern: |
+          if (<... access($P, ...) ...>) { ... $X = open($P, ...); ... }
+  - id: clx-chmod-world
+    languages: [c, cpp]
+    severity: WARNING
+    message: The file is made world-writable.
+    metadata: {cwe: CWE-732, title: World-writable permissions, severity: medium, confidence: "0.85"}
+    pattern-either:
+      - pattern: chmod($P, 0777)
+      - pattern: chmod($P, 0666)
+      - pattern: fchmod($P, 0777)
+  - id: clx-weak-hash
+    languages: [c, cpp]
+    severity: WARNING
+    message: MD5/SHA-1/DES are broken for security purposes.
+    metadata: {cwe: CWE-327, title: Weak cryptographic primitive, severity: medium, confidence: "0.6"}
+    pattern-either:
+      - pattern: MD5(...)
+      - pattern: MD5_Init(...)
+      - pattern: SHA1(...)
+      - pattern: SHA1_Init(...)
+      - pattern: DES_set_key(...)
+      - pattern: EVP_md5()
+  - id: clx-alloca-variable
+    languages: [c, cpp]
+    severity: WARNING
+    message: alloca with a variable size may exhaust the stack.
+    metadata: {cwe: CWE-770, title: Variable-size alloca, severity: medium, confidence: "0.5"}
+    pattern: alloca($N)

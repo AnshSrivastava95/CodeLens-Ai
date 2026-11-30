@@ -1,0 +1,105 @@
+{
+  "model": "cwe_classifier",
+  "dataset": "PrimeVul-v0.1",
+  "evaluated_at": "2026-11-30T16:25:30.420723+00:00",
+  "trained_at": "2026-11-30T15:50:59.662702+00:00",
+  "min_train_support": 100,
+  "classes": [
+    "CWE-119",
+    "CWE-125",
+    "CWE-189",
+    "CWE-190",
+    "CWE-20",
+    "CWE-200",
+    "CWE-264",
+    "CWE-399",
+    "CWE-416",
+    "CWE-476",
+    "CWE-703",
+    "CWE-787"
+  ],
+  "n_test": 372,
+  "n_test_excluded_unsupported_cwe": 174,
+  "accuracy": 0.28225806451612906,
+  "macro_f1": 0.2182967342503279,
+  "majority_class_accuracy": 0.24193548387096775,
+  "abstention": {
+    "threshold": 1.01,
+    "coverage": 0.0,
+    "accuracy_when_shown": null
+  },
+  "per_class": {
+    "CWE-119": {
+      "precision": 0.1282051282051282,
+      "recall": 0.23809523809523808,
+      "f1-score": 0.16666666666666666,
+      "support": 21.0
+    },
+    "CWE-125": {
+      "precision": 0.39215686274509803,
+      "recall": 0.3389830508474576,
+      "f1-score": 0.36363636363636365,
+      "support": 59.0
+    },
+    "CWE-189": {
+      "precision": 0.07142857142857142,
+      "recall": 0.16666666666666666,
+      "f1-score": 0.1,
+      "support": 6.0
+    },
+    "CWE-190": {
+      "precision": 0.2,
+      "recall": 0.23529411764705882,
+      "f1-score": 0.21621621621621623,
+      "support": 17.0
+    },
+    "CWE-20": {
+      "precision": 0.18181818181818182,
+      "recall": 0.2222222222222222,
+      "f1-score": 0.2,
+      "support": 18.0
+    },
+    "CWE-200": {
+      "precision": 0.25,
+      "recall": 0.125,
+      "f1-score": 0.16666666666666666,
+      "support": 16.0
+    },
+    "CWE-264": {
+      "precision": 0.1,
+      "recall": 0.5,
+      "f1-score": 0.16666666666666666,
+      "support": 2.0
+    },
+    "CWE-399": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 3.0
+    },
+    "CWE-416": {
+      "precision": 0.3157894736842105,
+      "recall": 0.3157894736842105,
+      "f1-score": 0.3157894736842105,
+      "support": 38.0
+    },
+    "CWE-476": {
+      "precision": 0.32786885245901637,
+      "recall": 0.425531914893617,
+      "f1-score": 0.37037037037037035,
+      "support": 47.0
+    },
+    "CWE-703": {
+      "precision": 0.23684210526315788,
+      "recall": 0.16363636363636364,
+      "f1-score": 0.1935483870967742,
+      "support": 55.0
+    },
+    "CWE-787": {
+      "precision": 0.45,
+      "recall": 0.3,
+      "f1-score": 0.36,
+      "support": 90.0
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "model": "tfidf_logreg",
+  "evaluated_at": "2026-11-30T15:50:29.471949+00:00",
+  "dataset": "PrimeVul-v0.1",
+  "trained_at": "2026-11-30T15:50:15.417330+00:00",
+  "train": {
+    "n": 26736,
+    "positives": 4456,
+    "benign_per_vulnerable": 5
+  },
+  "validation": {
+    "n": 23537,
+    "positives": 571,
+    "threshold": 0.069837287068367,
+    "accuracy": 0.9178314993414624,
+    "precision": 0.1399894347596408,
+    "recall": 0.46409807355516636,
+    "f1": 0.2150974025974026,
+    "macro_f1": 0.5858719472076903,
+    "roc_auc": 0.8246289001345627,
+    "pr_auc": 0.1330062138668764,
+    "pr_auc_random": 0.024259676254407954,
+    "false_positive_rate": 0.07088739876338936,
+    "false_negative_rate": 0.5359019264448336,
+    "confusion_matrix": {
+      "tn": 21338,
+      "fp": 1628,
+      "fn": 306,
+      "tp": 265
+    },
+    "always_negative_accuracy": 0.975740323745592
+  },
+  "test": {
+    "n": 24778,
+    "positives": 546,
+    "threshold": 0.069837287068367,
+    "accuracy": 0.9132294777625313,
+    "precision": 0.12453183520599251,
+    "recall": 0.48717948717948717,
+    "f1": 0.19835943325876212,
+    "macro_f1": 0.5762458940411659,
+    "roc_auc": 0.8472381826108304,
+    "pr_auc": 0.12413282976499401,
+    "pr_auc_random": 0.022035676810073453,
+    "false_positive_rate": 0.07717068339385937,
+    "false_negative_rate": 0.5128205128205128,
+    "confusion_matrix": {
+      "tn": 22362,
+      "fp": 1870,
+      "fn": 280,
+      "tp": 266
+    },
+    "always_negative_accuracy": 0.9779643231899265,
+    "per_cwe": {
+      "CWE-787": {
+        "n": 90,
+        "recall": 0.4888888888888889
+      },
+      "CWE-125": {
+        "n": 59,
+        "recall": 0.559322033898305
+      },
+      "CWE-703": {
+        "n": 55,
+        "recall": 0.5454545454545454
+      },
+      "CWE-476": {
+        "n": 47,
+        "recall": 0.425531914893617
+      },
+      "CWE-416": {
+        "n": 38,
+        "recall": 0.5
+      },
+      "CWE-369": {
+        "n": 21,
+        "recall": 0.5714285714285714
+      },
+      "CWE-119": {
+        "n": 21,
+        "recall": 0.47619047619047616
+      },
+      "CWE-20": {
+        "n": 18,
+        "recall": 0.6666666666666666
+      },
+      "CWE-190": {
+        "n": 17,
+        "recall": 0.5882352941176471
+      },
+      "CWE-200": {
+        "n": 16,
+        "recall": 0.6875
+      },
+      "CWE-617": {
+        "n": 14,
+        "recall": 0.35714285714285715
+      },
+      "CWE-415": {
+        "n": 12,
+        "recall": 0.25
+      },
+      "CWE-362": {
+        "n": 10,
+        "recall": 0.2
+      }
+    },
+    "paired_test": {
+      "pairs": 433,
+      "ranking_accuracy": 0.30369515011547343,
+      "chance": 0.5
+    }
+  },
+  "synthetic_test": {
+    "n": 415,
+    "positives": 207,
+    "threshold": 0.069837287068367,
+    "accuracy": 0.5012048192771085,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "macro_f1": 0.33386837881219905,
+    "roc_auc": 0.2578270159791899,
+    "pr_auc": 0.3626115128492833,
+    "pr_auc_random": 0.4987951807228916,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 1.0,
+    "confusion_matrix": {
+      "tn": 208,
+      "fp": 0,
+      "fn": 207,
+      "tp": 0
+    },
+    "always_negative_accuracy": 0.5012048192771085
+  },
+  "synthetic_note": "Synthetic results are reported separately and are not a real-world benchmark."
+}

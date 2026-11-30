@@ -1,0 +1,90 @@
+{
+  "synthetic": true,
+  "note": "Any rule firing counts as a detection.",
+  "results": {
+    "train CWE-787": {
+      "tp": 28,
+      "fn": 0,
+      "fp": 0,
+      "tn": 28
+    },
+    "train CWE-190": {
+      "tp": 28,
+      "fn": 0,
+      "fp": 0,
+      "tn": 28
+    },
+    "train CWE-416": {
+      "tp": 16,
+      "fn": 0,
+      "fp": 0,
+      "tn": 16
+    },
+    "train CWE-476": {
+      "tp": 28,
+      "fn": 0,
+      "fp": 0,
+      "tn": 28
+    },
+    "train CWE-134": {
+      "tp": 30,
+      "fn": 0,
+      "fp": 0,
+      "tn": 30
+    },
+    "train CWE-78": {
+      "tp": 30,
+      "fn": 0,
+      "fp": 0,
+      "tn": 30
+    },
+    "train CWE-120": {
+      "tp": 30,
+      "fn": 0,
+      "fp": 30,
+      "tn": 0
+    },
+    "test CWE-787": {
+      "tp": 30,
+      "fn": 0,
+      "fp": 0,
+      "tn": 30
+    },
+    "test CWE-190": {
+      "tp": 0,
+      "fn": 30,
+      "fp": 0,
+      "tn": 30
+    },
+    "test CWE-416": {
+      "tp": 28,
+      "fn": 0,
+      "fp": 0,
+      "tn": 30
+    },
+    "test CWE-476": {
+      "tp": 30,
+      "fn": 0,
+      "fp": 0,
+      "tn": 30
+    },
+    "test CWE-134": {
+      "tp": 30,
+      "fn": 0,
+      "fp": 0,
+      "tn": 30
+    },
+    "test CWE-78": {
+      "tp": 30,
+      "fn": 0,
+      "fp": 0,
+      "tn": 29
+    },
+    "test CWE-120": {
+      "tp": 29,
+      "fn": 0,
+      "fp": 0,
+      "tn": 29
+    }
+  }
+}

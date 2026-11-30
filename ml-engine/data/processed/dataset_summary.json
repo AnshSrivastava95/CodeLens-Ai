@@ -1,0 +1,38 @@
+{
+  "source": {
+    "name": "PrimeVul",
+    "version": "v0.1",
+    "revision": "4fd7158322872d711e90f091dbd8673ef32cb1be",
+    "mirror": "https://huggingface.co/datasets/colin/PrimeVul",
+    "origin": "https://github.com/DLVulDet/PrimeVul",
+    "license": "MIT",
+    "paper": "https://arxiv.org/abs/2403.18624",
+    "note": "Community mirror; the authors distribute the original through Google Drive. Code samples come from third-party projects that retain their own licenses."
+  },
+  "splits": {
+    "test": {
+      "records": 24778,
+      "vulnerable": 546,
+      "non_vulnerable": 24232,
+      "projects": 220,
+      "vulnerable_without_cwe": 0,
+      "vulnerable_multi_cwe": 0
+    },
+    "validation": {
+      "records": 23537,
+      "vulnerable": 571,
+      "non_vulnerable": 22966,
+      "projects": 217,
+      "vulnerable_without_cwe": 0,
+      "vulnerable_multi_cwe": 0
+    },
+    "train": {
+      "records": 171376,
+      "vulnerable": 4456,
+      "non_vulnerable": 166920,
+      "projects": 624,
+      "vulnerable_without_cwe": 0,
+      "vulnerable_multi_cwe": 0
+    }
+  }
+}
