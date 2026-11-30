@@ -10,8 +10,8 @@ services:
       - key: CODELENS_DATABASE_URL
         sync: false   # entered in the Render dashboard, never in Git
       - key: CODELENS_ORIGINS
-        sync: false   # the Vercel address, e.g. https://your-site.vercel.app
+        value: https://frontend-theta-dun-36.vercel.app
       - key: CODELENS_PROXY_SECRET
-        sync: false   # the same random value as PROXY_SECRET on Vercel
+        sync: false   # optional: the same random value as PROXY_SECRET on Vercel
       - key: CODELENS_IP_HEADER
         value: cf-connecting-ip

@@ -24,7 +24,15 @@ test('visitor-supplied proxy headers are overwritten and cookies pass through', 
   const h = (k: string) => r.headers.get('x-middleware-request-' + k)
   expect([h('x-codelens-ip'), h('x-codelens-proxy'), h('cookie'), h('origin')]).toEqual(['9.9.9.9', SECRET, 'a=b', 'https://site.vercel.app'])
 })
-test.each([['', SECRET], ['http://back.example', SECRET], ['nonsense', SECRET], ['https://back.example', ''], ['https://back.example', 'short']])('refuses bad settings %s', (b, s) => {
-  on(b, s)
+test('works without settings and never forwards a forged or short secret', () => {
+  for (const s of ['', 'short']) {
+    on('', s)
+    const r = run('https://site.vercel.app/api/health', { 'x-codelens-proxy': 'f'.repeat(40) })
+    expect(r.headers.get('x-middleware-rewrite')).toBe('https://codelens-ai-ab9j.onrender.com/api/health')
+    expect(r.headers.get('x-middleware-request-x-codelens-proxy')).toBe('')
+  }
+})
+test.each(['http://back.example', 'nonsense'])('refuses bad backend %s', (b) => {
+  on(b)
   expect(run('https://site.vercel.app/api/health').status).toBe(503)
 })

@@ -261,7 +261,29 @@ def test_extra_origins(tmp_path, monkeypatch):
     post = lambda o: c.post("/api/auth/logout", headers={"Origin": o}).status_code
     assert post("https://site.vercel.app") == 200
     assert {post(o) for o in ("https://evil.vercel.app", "http://site.vercel.app", "https://site.vercel.app.evil.example", "null")} == {403}
-    for bad in ("*", "https://*.vercel.app", "http://site.vercel.app", "https://site.vercel.app/path"):
-        monkeypatch.setenv("CODELENS_ORIGINS", bad)
-        with pytest.raises(RuntimeError):
-            main.create_app(db_url(tmp_path), Engine(predictor=None), production=True, frontend=tmp_path / "none")
+    make = lambda: TestClient(main.create_app(db_url(tmp_path), Engine(predictor=None), production=True, frontend=tmp_path / "none"), base_url="https://back.example", headers=H)
+    for value, want in (("*", 403), ("https://*.vercel.app", 403), ("http://site.vercel.app", 403), ("null", 403),
+                        ("site.vercel.app", 200), ("https://Site.vercel.app/login?x", 200), ("junk junk, https://site.vercel.app", 200)):
+        monkeypatch.setenv("CODELENS_ORIGINS", value)
+        assert make().post("/api/auth/logout", headers={"Origin": "https://site.vercel.app"}).status_code == want, value
+
+
+@pytest.mark.parametrize("raw", ["postgresql://u:p@h/d?sslmode=require", "'postgresql://u:p@h/d?sslmode=require'",
+                                 "psql 'postgresql://u:p@h/d?sslmode=require'", "  postgresql://u:p@h/d?sslmode=require  "])
+def test_database_address_as_copied_from_a_dashboard(monkeypatch, raw):
+    from app.db import database_url
+    monkeypatch.setenv("CODELENS_DATABASE_URL", raw)
+    assert database_url() == "postgresql://u:p@h/d?sslmode=require"
+
+
+@pytest.mark.parametrize("url", ["not a url SECRETPW", "postgresql://bob:SECRETPW@127.0.0.1:1/x"])
+def test_startup_failure_is_explained_without_secrets(monkeypatch, capsys, url):
+    from app import db, serve
+    monkeypatch.setenv("CODELENS_DATABASE_URL", url)
+    monkeypatch.setenv("CODELENS_HOSTS", "x.example")
+    monkeypatch.setenv("CODELENS_ENV", "production")
+    monkeypatch.setattr(db.time, "sleep", lambda s: None)
+    with pytest.raises(SystemExit):
+        serve.main()
+    err = capsys.readouterr().err
+    assert "STARTUP FAILED" in err and "CODELENS_DATABASE_URL" in err and "SECRETPW" not in err and "bob" not in err

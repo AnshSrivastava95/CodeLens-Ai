@@ -1,9 +1,12 @@
 """SQLAlchemy models. Portable types only, so PostgreSQL works via CODELENS_DATABASE_URL."""
+import re
+import time
 import uuid
 from urllib.parse import urlsplit
 from datetime import datetime, timezone
 
 from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, event
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 SCHEMA_VERSION = 2
@@ -151,7 +154,11 @@ def database_url():
     from codelens_ml import config
     url = config.setting("CODELENS_DATABASE_URL")
     if url:
-        return url.strip().strip('"').strip("'")
+        # Accept what dashboards offer to copy: quoted strings and "psql '...'" commands.
+        found = re.search(r"(?:postgres(?:ql)?(?:\+psycopg)?|sqlite)://[^\s'\"]+", url)
+        if not found:
+            raise RuntimeError("CODELENS_DATABASE_URL is not a database address. It must start with postgresql://")
+        return found.group()
     if config.setting("CODELENS_ENV") == "production":
         raise RuntimeError("CODELENS_DATABASE_URL must be set in production.")
     config.ensure_dirs()
@@ -182,7 +189,14 @@ def connect(url, housekeeping=True):
         @event.listens_for(engine, "connect")
         def _fk(conn, _):
             conn.execute("PRAGMA foreign_keys=ON")
-    Base.metadata.create_all(engine)
+    for attempt in range(1, 5):  # a sleeping hosted database can refuse the first connection
+        try:
+            Base.metadata.create_all(engine)
+            break
+        except OperationalError:
+            if sqlite or not housekeeping or attempt == 4:
+                raise
+            time.sleep(3 * attempt)
     session = sessionmaker(engine, expire_on_commit=False)
     with session.begin() as s:
         row = s.query(SchemaInfo).first()

@@ -6,7 +6,8 @@ COPY frontend/ ./
 RUN npm run build
 
 FROM python:3.11-slim
-ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MALLOC_ARENA_MAX=2 CODELENS_ENV=production
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MALLOC_ARENA_MAX=2 CODELENS_ENV=production \
+    CODELENS_ORIGINS=https://frontend-theta-dun-36.vercel.app CODELENS_IP_HEADER=cf-connecting-ip
 WORKDIR /app
 COPY requirements-deploy.txt ./
 RUN pip install --no-cache-dir -r requirements-deploy.txt
@@ -20,4 +21,5 @@ COPY --from=web /web/dist frontend/dist
 RUN useradd --system --no-create-home codelens
 USER codelens
 EXPOSE 10000
-CMD ["sh", "-c", "exec python -m uvicorn app.main:create_app --factory --app-dir backend --host 0.0.0.0 --port ${PORT:-10000} --no-access-log --no-server-header"]
+ENV PYTHONPATH=/app/backend
+CMD ["python", "-m", "app.serve"]

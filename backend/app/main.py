@@ -3,6 +3,7 @@ import asyncio
 import json
 import logging
 import re
+import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import PurePosixPath
@@ -142,9 +143,12 @@ def create_app(database_url=None, engine=None, production=None, frontend=None):
         raise RuntimeError("CODELENS_HOSTS must list the site's host names in production.")
     origins = [f"https://{h}" for h in hosts] if production else DEV_ORIGINS + ["http://127.0.0.1:8100"]
     for o in filter(None, (x.strip().rstrip("/") for x in config.setting("CODELENS_ORIGINS").split(","))):
-        if not re.fullmatch(r"https://[a-z0-9.-]+(:\d+)?", o):
-            raise RuntimeError("CODELENS_ORIGINS must list https:// addresses without paths or wildcards.")
-        origins.append(o)
+        o = o.lower() if "://" in o else f"https://{o.lower()}"
+        m = re.fullmatch(r"(https://[a-z0-9.-]+(?::\d+)?)(?:/.*)?", o)
+        if m:
+            origins.append(m[1])
+        else:  # skipping is safe: an address that is not listed is refused
+            log.error("ignored an invalid address in CODELENS_ORIGINS")
     session = connect(database_url or default_database_url())
     auth = Auth(session, secure=production)
     User_ = Depends(auth.user)
@@ -155,6 +159,14 @@ def create_app(database_url=None, engine=None, production=None, frontend=None):
 
     @asynccontextmanager
     async def lifespan(_):
+        if production and engine.predictor:  # load models now, so the first visitor does not wait
+            def warm():
+                try:
+                    engine.predictor.predict(["int f(void) { return 0; }"])
+                    log.info("models ready")
+                except Exception as e:
+                    log.error(f"model warm-up failed: {type(e).__name__}")
+            threading.Thread(target=warm, daemon=True).start()
         yield
         worker = getattr(engine.predictor, "worker", None)
         if worker:

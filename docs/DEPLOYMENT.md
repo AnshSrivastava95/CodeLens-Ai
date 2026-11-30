@@ -41,7 +41,7 @@ Run `npm run build` in `frontend`. The backend then serves the site and the API 
 | `CODELENS_HOSTS` | the site's host name, e.g. `codelens.example.com` |
 
 ```
-python -m uvicorn app.main:create_app --factory --app-dir backend --host 0.0.0.0 --port $PORT
+cd backend && python -m app.serve
 ```
 
 The host must provide HTTPS. Set uvicorn's `--forwarded-allow-ips` to the proxy's address as the host documents; otherwise all visitors share
@@ -70,8 +70,8 @@ the backend trust the visitor address that Vercel reports; without it, all visit
 
 | Where | Variable | Value |
 |---|---|---|
-| Vercel | `BACKEND_URL` | Render address, `https://...onrender.com` |
-| Vercel | `PROXY_SECRET` | random, at least 32 characters |
+| Vercel | `BACKEND_URL` | optional; the default is in `frontend/middleware.ts` |
+| Vercel | `PROXY_SECRET` | optional but recommended: random, at least 32 characters |
 | Render | `CODELENS_PROXY_SECRET` | the same random value |
 | Render | `CODELENS_ORIGINS` | Vercel address, `https://...vercel.app` |
 

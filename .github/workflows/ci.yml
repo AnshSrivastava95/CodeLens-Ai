@@ -44,9 +44,9 @@ jobs:
       - run: docker build -t codelens .
       - name: Run with Render's free-plan limits
         run: |
-          docker run -d --name app --network host --memory 512m --memory-swap 512m --cpus 0.5 \
+          docker run -d --name app --network host --memory 512m --memory-swap 512m --cpus 0.1 \
             -e CODELENS_HOSTS=127.0.0.1 -e CODELENS_DATABASE_URL=postgresql://postgres:ci@127.0.0.1:5432/live codelens
-          for i in $(seq 60); do curl -sf http://127.0.0.1:10000/api/health && break; sleep 2; done
+          for i in $(seq 120); do curl -sf http://127.0.0.1:10000/api/health && break; sleep 2; done
           pip install -q requests
           python scripts/smoke_test.py http://127.0.0.1:10000
           python scripts/smoke_test.py http://127.0.0.1:10000
