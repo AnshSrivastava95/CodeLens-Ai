@@ -21,3 +21,4 @@ secrets.env
 .vscode/
 .idea/
 .claude/
+!deploy/models/*.joblib

@@ -195,6 +195,7 @@ def test_text_postgres_cannot_store_is_rejected_cleanly(env):
 def test_production_mode(tmp_path, monkeypatch):
     e = Engine(predictor=None)
     monkeypatch.delenv("CODELENS_HOSTS", raising=False)
+    monkeypatch.delenv("RENDER_EXTERNAL_HOSTNAME", raising=False)
     with pytest.raises(RuntimeError):
         main.create_app(db_url(tmp_path), e, production=True)
     monkeypatch.setenv("CODELENS_HOSTS", "site.example")
@@ -202,11 +203,34 @@ def test_production_mode(tmp_path, monkeypatch):
     (dist / "assets").mkdir(parents=True)
     (dist / "index.html").write_text("SITE")
     (tmp_path / "secret.txt").write_text("SECRET")
-    c = TestClient(main.create_app(db_url(tmp_path), e, production=True, frontend=dist), base_url="https://site.example", headers=H)
+    e_url = db_url(tmp_path)
+    c = TestClient(main.create_app(e_url, e, production=True, frontend=dist), base_url="https://site.example", headers=H)
     r = c.post("/api/auth/signup", json={"email": "x@example.com", "name": "X", "password": PW}, headers={"Origin": "https://site.example"})
     cookie = r.headers["set-cookie"]
     assert cookie.startswith("__Host-codelens=") and all(x in cookie for x in ("HttpOnly", "Secure", "SameSite=lax", "Path=/"))
     assert "max-age" in r.headers["strict-transport-security"] and r.headers["cache-control"] == "no-store"
     assert c.get("/dashboard").text == "SITE" and c.get("/api/nope").status_code == 404 and c.get("/assets/x.js").status_code == 404
+    with connect(str(e_url), housekeeping=False).begin() as s:
+        s.query(User).update({"is_admin": True})
+    live = {"Cookie": cookie.split(";")[0]}
+    assert c.post("/api/models/train", json={"target": "cwe"}, headers=live).status_code == 409
+    assert c.get("/api/models/status", headers=live).json()["training"] is False
     assert "SECRET" not in c.get("/..%2fsecret.txt").text and c.get("/openapi.json").text == "SITE"
     assert c.post("/api/auth/logout", headers={"Origin": "http://localhost:5173"}).status_code == 403
+
+
+@pytest.mark.parametrize("configured,blocked", [(True, 201), (False, 429)])
+def test_ip_header_is_trusted_only_when_configured(env, monkeypatch, configured, blocked):
+    monkeypatch.setenv("CODELENS_IP_HEADER", "cf-connecting-ip" if configured else "")
+    monkeypatch.setattr(auth_mod, "SIGNUPS_PER_IP", 1)
+    for i, want in ((1, 201), (2, blocked)):
+        r = client(env).post("/api/auth/signup", json={"email": f"u{i}@example.com", "name": "N", "password": PW}, headers={"CF-Connecting-IP": f"9.9.9.{i}"})
+        assert r.status_code == want
+
+
+def test_render_hostname_is_used(tmp_path, monkeypatch):
+    monkeypatch.delenv("CODELENS_HOSTS", raising=False)
+    monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "x.onrender.com")
+    app = main.create_app(db_url(tmp_path), Engine(predictor=None), production=True, frontend=tmp_path / "none")
+    assert TestClient(app, base_url="https://x.onrender.com").get("/api/health").status_code == 200
+    assert TestClient(app, base_url="https://evil.example").get("/api/health").status_code == 400

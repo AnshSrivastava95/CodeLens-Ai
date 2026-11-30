@@ -137,7 +137,7 @@ def read_json(path):
 
 def create_app(database_url=None, engine=None, production=None, frontend=None):
     production = config.setting("CODELENS_ENV") == "production" if production is None else production
-    hosts = [h.strip() for h in config.setting("CODELENS_HOSTS").split(",") if h.strip()]
+    hosts = [h.strip() for h in (config.setting("CODELENS_HOSTS") or config.setting("RENDER_EXTERNAL_HOSTNAME")).split(",") if h.strip()]
     if production and (not hosts or "*" in hosts):
         raise RuntimeError("CODELENS_HOSTS must list the site's host names in production.")
     origins = [f"https://{h}" for h in hosts] if production else DEV_ORIGINS + ["http://127.0.0.1:8100"]
@@ -146,7 +146,8 @@ def create_app(database_url=None, engine=None, production=None, frontend=None):
     User_ = Depends(auth.user)
     engine = engine or default_engine()
     jobs = Jobs(session)
-    slots = asyncio.Semaphore(2)
+    slots = asyncio.Semaphore(1 if production else 2)
+    training = not production
 
     @asynccontextmanager
     async def lifespan(_):
@@ -337,7 +338,7 @@ def create_app(database_url=None, engine=None, production=None, frontend=None):
             runs += [{"id": r.id, "target": r.target, "status": r.status, "started_at": r.started_at, "kind": "evaluate"}
                      for r in s.scalars(select(EvaluationRun).order_by(EvaluationRun.started_at.desc()).limit(10))]
             versions = [as_dict(v) for v in s.scalars(select(ModelVersion).order_by(ModelVersion.trained_at.desc()))]
-        return {"available": engine.predictor.status() if engine.predictor else {}, "analyzers": engine.status(),
+        return {"available": engine.predictor.status() if engine.predictor else {}, "analyzers": engine.status(), "training": training,
                 "metrics": metrics, "versions": versions, "runs": runs}
 
     @app.get("/api/datasets/status")
@@ -360,6 +361,8 @@ def create_app(database_url=None, engine=None, production=None, frontend=None):
         return {"datasets": out}
 
     def start(target, kind):
+        if not training:
+            raise HTTPException(409, "Training is turned off on the live site.")
         try:
             return {"run_id": jobs.start(target, kind), "status": "running"}
         except Unavailable as e:

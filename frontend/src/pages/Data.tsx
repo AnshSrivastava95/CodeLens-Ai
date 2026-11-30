@@ -4,7 +4,7 @@ import { useAuth } from '../auth'
 import { ErrorBox, Loading, num, Page, pct, when } from '../ui'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-interface Status { available: Record<string, any>; metrics: Record<string, any>; runs: any[] }
+interface Status { training?: boolean; available: Record<string, any>; metrics: Record<string, any>; runs: any[] }
 const COLS: [string, (t: any) => string][] = [
   ['Precision', (t) => pct(t.precision)], ['Recall', (t) => pct(t.recall)], ['F1', (t) => num(t.f1)], ['Macro F1', (t) => num(t.macro_f1)],
   ['ROC-AUC', (t) => num(t.roc_auc)], ['PR-AUC', (t) => `${num(t.pr_auc)} (chance ${num(t.pr_auc_random)})`],
@@ -46,7 +46,7 @@ export function Models() {
         <p>Macro F1 {num(cwe.macro_f1)}, accuracy {pct(cwe.accuracy)} (most common class alone: {pct(cwe.majority_class_accuracy)}), {cwe.classes.length} classes, {cwe.n_test} test functions.</p>
         <p className="muted">{cwe.abstention.coverage === 0 ? 'It did not reach the required validation precision, so its predictions are withheld from findings.'
           : `Predictions are shown for the most confident ${pct(cwe.abstention.coverage)} only, where accuracy is ${pct(cwe.abstention.accuracy_when_shown)}.`}</p></section>}
-      {user?.is_admin && <section className="panel space-y-3"><h2>Train and evaluate</h2>
+      {user?.is_admin && data.training !== false && <section className="panel space-y-3"><h2>Train and evaluate</h2>
         {['baseline', 'cwe', 'transformer'].map((t) => <div key={t} className="flex flex-wrap items-center gap-3"><span className="w-28">{t}</span>
           <button className="btn" onClick={() => job(t, 'train')}>Train</button><button className="btn" onClick={() => job(t, 'evaluate')}>Evaluate</button></div>)}
         {data.runs.length > 0 && <table className="data"><thead><tr><th>Run</th><th>Type</th><th>Status</th><th>Recorded</th></tr></thead><tbody>{data.runs.map((r) =>

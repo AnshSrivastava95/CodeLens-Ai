@@ -14,7 +14,9 @@ def main():
     assert "root" in s.get(BASE, timeout=30).text
     print("health", s.get(f"{BASE}/api/health", timeout=30).json())
     pw = secrets.token_urlsafe(16)
-    s.post(f"{BASE}/api/auth/signup", json={"email": f"smoke-{secrets.token_hex(6)}@example.com", "name": "Smoke", "password": pw}, timeout=60).raise_for_status()
+    r = s.post(f"{BASE}/api/auth/signup", json={"email": f"smoke-{secrets.token_hex(6)}@example.com", "name": "Smoke", "password": pw}, timeout=60)
+    r.raise_for_status()
+    s.headers["Cookie"] = r.headers["Set-Cookie"].split(";")[0]  # Secure cookies are not sent over plain HTTP otherwise
     try:
         check(s)
     finally:

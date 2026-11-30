@@ -1,0 +1,14 @@
+*
+!requirements-deploy.txt
+!frontend
+frontend/node_modules
+frontend/dist
+!backend
+!security-engine
+!ml-engine/codelens_ml
+!ml-engine/reports
+!ml-engine/data/processed
+!deploy/models
+**/__pycache__
+**/*.jsonl
+**/.env*

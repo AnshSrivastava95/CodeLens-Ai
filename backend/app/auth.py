@@ -15,6 +15,8 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
+from codelens_ml import config
+
 from .db import Attempt, Project, Scan, User, UserSession, now
 
 SESSION_DAYS = 14
@@ -25,6 +27,13 @@ SCANS_PER_DAY = 100
 hasher = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
 DUMMY = hasher.hash(secrets.token_hex(16))  # keeps timing equal for unknown accounts
 EMAIL = re.compile(r"[^@\s\x00-\x1f]{1,64}@[a-z0-9](?:[a-z0-9.-]{0,180}[a-z0-9])?\.[a-z]{2,24}")
+
+
+def client_ip(request):
+    """Behind a proxy, use the header that proxy overwrites (CODELENS_IP_HEADER); never trust one by default."""
+    header = config.setting("CODELENS_IP_HEADER")
+    ip = request.headers.get(header) if header else None
+    return (ip or (request.client.host if request.client else "?"))[:64]
 
 
 def digest(*parts):
@@ -140,7 +149,7 @@ class Auth:
 
     def guarded_check(self, request, email, password, hashed):
         """Verify a password under the failure limits. Raises 429 or returns a bool."""
-        ip = request.client.host if request.client else "?"
+        ip = client_ip(request)
         keys = {"pair": digest("login", email, ip), "email": digest("login", email), "ip": digest("login-ip", ip)}
         for k, key in keys.items():
             self.limit(key, LOGIN_LIMITS[k], WINDOW)
@@ -172,7 +181,7 @@ class Auth:
 
         @r.post("/signup", status_code=201)
         def signup(body: Signup, request: Request, response: Response):
-            key = digest("signup", request.client.host if request.client else "?")
+            key = digest("signup", client_ip(request))
             self.limit(key, SIGNUPS_PER_IP, timedelta(hours=1))
             self.record(key)
             u = User(email=body.email, name=body.name, password_hash=hasher.hash(body.password))

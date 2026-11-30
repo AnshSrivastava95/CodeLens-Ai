@@ -22,9 +22,9 @@ from reportlab.platypus import (BaseDocTemplate, Frame, FrameBreak, Image, KeepT
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 ap = argparse.ArgumentParser()
-ap.add_argument("--author", default="[Author Name]")
-ap.add_argument("--affiliation", default="[Department, Institution, City, Country]")
-ap.add_argument("--email", default="[email address]")
+ap.add_argument("--author", default="Ansh Srivastava")
+ap.add_argument("--affiliation", default="Lovely Professional University, Punjab, India")
+ap.add_argument("--email", default="")
 A = ap.parse_args()
 
 # ---------- data
