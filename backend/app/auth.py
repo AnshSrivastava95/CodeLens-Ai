@@ -4,6 +4,7 @@ The browser holds a random token in an HttpOnly cookie; the database holds only 
 so a database leak does not reveal usable sessions.
 """
 import hashlib
+import hmac
 import re
 import secrets
 from datetime import timedelta
@@ -31,6 +32,10 @@ EMAIL = re.compile(r"[^@\s\x00-\x1f]{1,64}@[a-z0-9](?:[a-z0-9.-]{0,180}[a-z0-9])
 
 def client_ip(request):
     """Behind a proxy, use the header that proxy overwrites (CODELENS_IP_HEADER); never trust one by default."""
+    secret = config.setting("CODELENS_PROXY_SECRET")
+    sent = request.headers.get("x-codelens-proxy", "")
+    if len(secret) >= 32 and hmac.compare_digest(sent.encode(), secret.encode()):
+        return (request.headers.get("x-codelens-ip") or "?")[:64]  # set by frontend/middleware.ts
     header = config.setting("CODELENS_IP_HEADER")
     ip = request.headers.get(header) if header else None
     return (ip or (request.client.host if request.client else "?"))[:64]

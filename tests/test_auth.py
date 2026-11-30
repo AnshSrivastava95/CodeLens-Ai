@@ -234,3 +234,34 @@ def test_render_hostname_is_used(tmp_path, monkeypatch):
     app = main.create_app(db_url(tmp_path), Engine(predictor=None), production=True, frontend=tmp_path / "none")
     assert TestClient(app, base_url="https://x.onrender.com").get("/api/health").status_code == 200
     assert TestClient(app, base_url="https://evil.example").get("/api/health").status_code == 400
+
+
+@pytest.mark.parametrize("sent,second", [("k" * 40, 201), ("wrong" * 8, 429), ("", 429), ("é" * 40, 429)])
+def test_forwarded_visitor_address_needs_the_proxy_secret(env, monkeypatch, sent, second):
+    monkeypatch.setenv("CODELENS_PROXY_SECRET", "k" * 40)
+    monkeypatch.setattr(auth_mod, "SIGNUPS_PER_IP", 1)
+    for i, want in ((1, 201), (2, second)):
+        r = client(env).post("/api/auth/signup", json={"email": f"u{i}@example.com", "name": "N", "password": PW},
+                             headers={"X-CodeLens-IP": f"9.9.9.{i}", "X-CodeLens-Proxy": sent.encode("latin-1")})
+        assert r.status_code == want
+
+
+def test_empty_proxy_secret_is_never_accepted(env, monkeypatch):
+    monkeypatch.setenv("CODELENS_PROXY_SECRET", "")
+    monkeypatch.setattr(auth_mod, "SIGNUPS_PER_IP", 1)
+    codes = [client(env).post("/api/auth/signup", json={"email": f"u{i}@example.com", "name": "N", "password": PW},
+                              headers={"X-CodeLens-IP": f"9.9.9.{i}", "X-CodeLens-Proxy": ""}).status_code for i in (1, 2)]
+    assert codes == [201, 429]
+
+
+def test_extra_origins(tmp_path, monkeypatch):
+    monkeypatch.setenv("CODELENS_HOSTS", "back.example")
+    monkeypatch.setenv("CODELENS_ORIGINS", "https://site.vercel.app/")
+    c = TestClient(main.create_app(db_url(tmp_path), Engine(predictor=None), production=True, frontend=tmp_path / "none"), base_url="https://back.example", headers=H)
+    post = lambda o: c.post("/api/auth/logout", headers={"Origin": o}).status_code
+    assert post("https://site.vercel.app") == 200
+    assert {post(o) for o in ("https://evil.vercel.app", "http://site.vercel.app", "https://site.vercel.app.evil.example", "null")} == {403}
+    for bad in ("*", "https://*.vercel.app", "http://site.vercel.app", "https://site.vercel.app/path"):
+        monkeypatch.setenv("CODELENS_ORIGINS", bad)
+        with pytest.raises(RuntimeError):
+            main.create_app(db_url(tmp_path), Engine(predictor=None), production=True, frontend=tmp_path / "none")

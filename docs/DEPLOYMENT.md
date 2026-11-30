@@ -62,3 +62,17 @@ Models are not in Git. Copy `baseline.joblib` and `cwe.joblib` to `CODELENS_HOME
 $env:CODELENS_TEST_PG = 'postgresql://tester@127.0.0.1:55432/codelens_test'   # this database is erased
 ml-engine\venv\Scripts\python.exe -m pytest -q
 ```
+
+## Frontend on Vercel, backend on Render
+
+The browser talks only to Vercel. `frontend/middleware.ts` forwards `/api` to Render, so cookies stay first-party. A shared secret lets
+the backend trust the visitor address that Vercel reports; without it, all visitors would share one login limit.
+
+| Where | Variable | Value |
+|---|---|---|
+| Vercel | `BACKEND_URL` | Render address, `https://...onrender.com` |
+| Vercel | `PROXY_SECRET` | random, at least 32 characters |
+| Render | `CODELENS_PROXY_SECRET` | the same random value |
+| Render | `CODELENS_ORIGINS` | Vercel address, `https://...vercel.app` |
+
+In Vercel, set the Root Directory to `frontend`. Preview deployments cannot log in, because only the listed address is allowed.

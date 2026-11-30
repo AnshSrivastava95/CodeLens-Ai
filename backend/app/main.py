@@ -141,6 +141,10 @@ def create_app(database_url=None, engine=None, production=None, frontend=None):
     if production and (not hosts or "*" in hosts):
         raise RuntimeError("CODELENS_HOSTS must list the site's host names in production.")
     origins = [f"https://{h}" for h in hosts] if production else DEV_ORIGINS + ["http://127.0.0.1:8100"]
+    for o in filter(None, (x.strip().rstrip("/") for x in config.setting("CODELENS_ORIGINS").split(","))):
+        if not re.fullmatch(r"https://[a-z0-9.-]+(:\d+)?", o):
+            raise RuntimeError("CODELENS_ORIGINS must list https:// addresses without paths or wildcards.")
+        origins.append(o)
     session = connect(database_url or default_database_url())
     auth = Auth(session, secure=production)
     User_ = Depends(auth.user)
